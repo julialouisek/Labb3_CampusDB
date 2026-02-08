@@ -17,6 +17,8 @@ public partial class CampusDbContext : DbContext
 
     public virtual DbSet<Class> Classes { get; set; }
 
+    public virtual DbSet<Department> Departments { get; set; }
+
     public virtual DbSet<Grade> Grades { get; set; }
 
     public virtual DbSet<Role> Roles { get; set; }
@@ -29,7 +31,7 @@ public partial class CampusDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server = localhost; Database = CampusDB; Integrated Security = true; Trust Server Certificate = true;");
+        => optionsBuilder.UseSqlServer("Server=localhost;Database=CampusDB;Integrated Security=true;Trust Server Certificate=true;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +51,19 @@ public partial class CampusDbContext : DbContext
                 .HasForeignKey(d => d.MentorStaffId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Class_Mentor");
+        });
+
+        modelBuilder.Entity<Department>(entity =>
+        {
+            entity.HasKey(e => e.DepartmentId).HasName("PK__Departme__B2079BEDE4EE5F43");
+
+            entity.ToTable("Department");
+
+            entity.HasIndex(e => e.DepartmentName, "UQ__Departme__D949CC34DD3CF756").IsUnique();
+
+            entity.Property(e => e.DepartmentName)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Grade>(entity =>
@@ -104,6 +119,10 @@ public partial class CampusDbContext : DbContext
                 .HasMaxLength(12)
                 .IsUnicode(false);
 
+            entity.HasOne(d => d.Department).WithMany(p => p.Staff)
+                .HasForeignKey(d => d.DepartmentId)
+                .HasConstraintName("FK_Staff_Department");
+
             entity.HasOne(d => d.Role).WithMany(p => p.Staff)
                 .HasForeignKey(d => d.RoleId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -142,6 +161,9 @@ public partial class CampusDbContext : DbContext
 
             entity.HasIndex(e => e.SubjectName, "UQ__Subject__4C5A7D5568FEE8EB").IsUnique();
 
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("ISActive");
             entity.Property(e => e.SubjectName)
                 .HasMaxLength(50)
                 .IsUnicode(false);

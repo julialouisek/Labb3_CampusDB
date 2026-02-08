@@ -154,6 +154,48 @@ namespace Labb3_CampusDB
             }
         }
 
+        internal static void TeachersPerDepartmentEf()
+        {
+            using var context = new CampusDbContext();
+
+            var result = context.Staff
+                .Where(s => s.Role.RoleName == "Teacher")
+                .GroupBy(s => s.Department.DepartmentName)
+                .Select(g => new { Department = g.Key, Count = g.Count() })
+                .OrderBy(x => x.Department)
+                .ToList();
+
+            foreach (var row in result)
+                Console.WriteLine($"{row.Department}: {row.Count}");
+        }
+
+        internal static void ShowAllStudentsInfoEf()
+        {
+            using var context = new CampusDbContext();
+
+            var result = context.Students
+                .Select(s => new { s.FirstName, s.LastName, ClassName = s.Class.ClassName })
+                .OrderBy(x => x.ClassName)
+                .ThenBy(x => x.LastName)
+                .ToList();
+
+            foreach (var s in result)
+                Console.WriteLine($"{s.FirstName} {s.LastName} | Class: {s.ClassName}");
+        }
+
+        internal static void ShowActiveCoursesEf()
+        {
+            using var context = new CampusDbContext();
+
+            var result = context.Subjects
+                .Where(s => s.Isactive)
+                .OrderBy(s => s.SubjectName)
+                .ToList();
+
+            foreach (var s in result)
+                Console.WriteLine($"{s.SubjectId}. {s.SubjectName}");
+        }
+
     }
 }
 

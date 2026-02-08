@@ -9,5 +9,7 @@ public partial class Subject
 
     public string SubjectName { get; set; } = null!;
 
+    public bool Isactive { get; set; }
+
     public virtual ICollection<Grade> Grades { get; set; } = new List<Grade>();
 }
